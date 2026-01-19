@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verify Blood Requests | BloodBridge Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body {
+      flex-grow: 1;
+      min-height: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    main {
+      flex-grow: 1;
+      padding-top: 7rem;
+      max-width: 64rem;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .heading-font {
+      font-family: 'Merriweather', serif;
+    }
+
+    .blob-bg {
+      position: absolute;
+      top: -80px;
+      left: -100px;
+      z-index: 0;
+      opacity: 0.15;
+      pointer-events: none;
+    }
+  </style>
+
+  <svg class="blob-bg w-[500px] h-[500px]" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#ef4444" d="M50.2,-65.2C65.4,-53.2,77.1,-37.4,78.9,-20.7C80.7,-4,72.6,13.6,63.2,28.2C53.8,42.8,43,54.4,29.6,63.6C16.2,72.8,0.1,79.6,-14.4,76.5C-28.9,73.3,-42,60.1,-53.4,46.2C-64.8,32.3,-74.6,17.7,-75.3,2.4C-76.1,-12.9,-67.8,-28.9,-57.1,-42.4C-46.3,-55.8,-33.1,-66.7,-17.2,-72.6C-1.2,-78.5,17.4,-79.4,33.3,-72.6C49.1,-65.7,62,-51.2,50.2,-65.2Z" transform="translate(100 100)" />
+  </svg>
+</head>
+
+<!-- Navbar -->
+  <nav
+    class="fixed w-full top-0 left-0 z-50 backdrop-blur-md bg-white/30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-3xl font-extrabold text-red-600 tracking-tight">BloodBridge</h1>
+      <button id="menu-btn" class="md:hidden text-red-600 focus:outline-none" aria-label="Toggle menu">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div id="menu" class="hidden md:flex md:items-center space-x-6 text-lg font-medium">
+        <a href="index.html" class="hover:text-red-500 transition">Home</a>
+        <a href="finddonor.html" class="hover:text-red-500 transition">Find Donor</a>
+        <a href="donorForm.html" class="hover:text-red-500 transition">Become Donor</a>
+        <a href="requestform.html" class="hover:text-red-500 transition">Request Blood</a>
+        <a href="events.html" class="hover:text-red-500 transition">Events</a>
+        <a href="LoginPage.html" class="hover:text-red-500 transition">
+          <button
+            class="ml-4 bg-red-500 text-white px-5 py-2 rounded-lg hover:bg-red-600 shadow-md transition-all">
+            Login
+          </button>
+        </a>
+      </div>
+    </div>
+    <div id="mobile-menu" class="md:hidden hidden px-6 pb-4 space-y-3 bg-white/90 backdrop-blur-md shadow-md">
+      <a href="index.html" class="block text-red-700 font-medium">Home</a>
+      <a href="finddonor.html" class="block text-red-700 font-medium">Find Donor</a>
+      <a href="donorForm.html" class="block text-red-700 font-medium">Become Donor</a>
+      <a href="requestform.html" class="block text-red-700 font-medium">Request Blood</a>
+       <a href="adminHome.html" class="block text-red-700 font-medium">Dashboard</a>
+      <a href="LoginPage.html"
+        class="block text-white font-medium bg-red-500 px-4 py-2 rounded-lg text-center">Login</a>
+    </div>
+  </nav>
+</head>
+
+<body class="bg-gradient-to-br from-red-50 via-white to-red-100 min-h-screen text-gray-800">
+  <main>
+    <h2 class="text-4xl font-bold text-red-700 mb-8 heading-font text-center">📥 Verify Blood Requests</h2>
+    <div id="requestsContainer" class="space-y-6">
+      <p class="text-center text-gray-500">Loading requests...</p>
+    </div>
+  </main>
+
+  <footer class="bg-red-600 text-white text-center py-6 mt-10">
+    <p class="text-lg">&copy; 2025 <strong>BloodBridge</strong>. Made with ❤ to save lives.</p>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDAbZqpnvj0HrhjTwP9kSV_Pn3adqOFuzI",
+      authDomain: "bloodbridge-ca8b4.firebaseapp.com",
+      projectId: "bloodbridge-ca8b4",
+      storageBucket: "bloodbridge-ca8b4.firebasestorage.app",
+      messagingSenderId: "477571925690",
+      appId: "1:477571925690:web:d12236443b24af63c12483",
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const container = document.getElementById('requestsContainer');
+
+    function fetchRequests() {
+      container.innerHTML = '<p class="text-center text-gray-500">Loading requests...</p>';
+
+      db.collection('bloodRequests').orderBy('requiredDate', 'asc').get()
+        .then(snapshot => {
+          if (snapshot.empty) {
+            container.innerHTML = '<p class="text-center text-gray-600">No blood requests found.</p>';
+            return;
+          }
+
+          container.innerHTML = '';
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            const status = data.status || 'pending';
+
+            const card = document.createElement('div');
+            card.className = "bg-white rounded-xl p-6 shadow-md";
+
+            const fields = [
+              ['Patient', data.patientName],
+              ['Age', data.age],
+              ['Gender', data.gender],
+              ['Blood Group', data.bloodGroup],
+              ['Units Required', data.units],
+              ['Required Date', data.requiredDate],
+              ['Medical Condition', data.medicalCondition],
+              ['Hospital Address', data.hospitalAddress],
+              ['Patient Address', data.patientAddress],
+              ['Contact', data.contact],
+              ['Status', status]
+            ];
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'mb-4';
+            infoDiv.innerHTML = fields.map(([label, val]) =>
+              `<p><strong>${label}:</strong> ${val || 'N/A'}</p>`
+            ).join('');
+
+            const btnsDiv = document.createElement('div');
+            btnsDiv.className = "space-x-3 mt-4";
+
+            if (status === 'pending') {
+              const approveBtn = document.createElement('button');
+              approveBtn.textContent = "Approve";
+              approveBtn.className = "bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow";
+              approveBtn.onclick = () => updateStatus(doc.id, 'approved');
+
+              const rejectBtn = document.createElement('button');
+              rejectBtn.textContent = "Reject";
+              rejectBtn.className = "bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg shadow";
+              rejectBtn.onclick = () => updateStatus(doc.id, 'rejected');
+
+              btnsDiv.appendChild(approveBtn);
+              btnsDiv.appendChild(rejectBtn);
+            } else {
+              const resetBtn = document.createElement('button');
+              resetBtn.textContent = "Reset to Pending";
+              resetBtn.className = "bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg shadow";
+              resetBtn.onclick = () => updateStatus(doc.id, 'pending');
+              btnsDiv.appendChild(resetBtn);
+            }
+
+            card.appendChild(infoDiv);
+            card.appendChild(btnsDiv);
+            container.appendChild(card);
+          });
+        })
+        .catch(err => {
+          container.innerHTML = `<p class="text-center text-red-600">Error loading requests: ${err.message}</p>`;
+          console.error(err);
+        });
+    }
+
+    function updateStatus(docId, newStatus) {
+      db.collection('bloodRequests').doc(docId).update({ status: newStatus })
+        .then(() => fetchRequests())
+        .catch(err => alert('Failed to update status: ' + err.message));
+    }
+
+    fetchRequests();
+  </script>
+</body>
+
+</html>

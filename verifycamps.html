@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Verify Blood Camps | Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+  <!-- Tailwind CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<!-- Navbar -->
+  <nav
+    class="fixed w-full top-0 left-0 z-50 backdrop-blur-md bg-white/30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-3xl font-extrabold text-red-600 tracking-tight">BloodBridge</h1>
+      <button id="menu-btn" class="md:hidden text-red-600 focus:outline-none" aria-label="Toggle menu">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div id="menu" class="hidden md:flex md:items-center space-x-6 text-lg font-medium">
+        <a href="index.html" class="hover:text-red-500 transition">Home</a>
+        <a href="finddonor.html" class="hover:text-red-500 transition">Find Donor</a>
+        <a href="donorForm.html" class="hover:text-red-500 transition">Become Donor</a>
+        <a href="maps.html" class="hover:text-red-500 transition">Request Blood</a>
+        <a href="adminHome.html"class="hover:text-red-500 transition">Dashboard</a>
+        <a href="LoginPage.html" class="hover:text-red-500 transition">
+          <button
+            class="ml-4 bg-red-500 text-white px-5 py-2 rounded-lg hover:bg-red-600 shadow-md transition-all">
+            Login
+          </button>
+        </a>
+      </div>
+    </div>
+    <div id="mobile-menu" class="md:hidden hidden px-6 pb-4 space-y-3 bg-white/90 backdrop-blur-md shadow-md">
+      <a href="index.html" class="block text-red-700 font-medium">Home</a>
+      <a href="finddonor.html" class="block text-red-700 font-medium">Find Donor</a>
+      <a href="donorForm.html" class="block text-red-700 font-medium">Become Donor</a>
+      <a href="maps.html" class="block text-red-700 font-medium">Request Blood</a>
+       <a href="adminHome.html" class="block text-red-700 font-medium">Dashboard</a>
+      <a href="LoginPage.html"
+        class="block text-white font-medium bg-red-500 px-4 py-2 rounded-lg text-center">Login</a>
+    </div>
+  </nav>
+</head>
+<body class="bg-gradient-to-br from-red-50 via-white to-red-100 min-h-screen text-gray-800">
+  <div class="max-w-6xl mx-auto py-10 px-6">
+    <h1 class="text-4xl font-bold text-center text-red-700 mb-10">📅 Verify Blood Camps</h1>
+
+    <div class="overflow-x-auto bg-white rounded shadow p-6">
+      <table class="min-w-full text-left border-collapse">
+        <thead>
+          <tr>
+            <th class="px-4 py-3 border-b font-semibold">Name</th>
+            <th class="px-4 py-3 border-b font-semibold">Location</th>
+            <th class="px-4 py-3 border-b font-semibold">Date</th>
+            <th class="px-4 py-3 border-b font-semibold">Description</th>
+            <th class="px-4 py-3 border-b font-semibold">Status</th>
+          </tr>
+        </thead>
+        <tbody id="campTable" class="text-gray-700">
+          <tr>
+            <td colspan="5" class="text-center py-6 text-gray-500">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDAbZqpnvj0HrhjTwP9kSV_Pn3adqOFuzI",
+      authDomain: "bloodbridge-ca8b4.firebaseapp.com",
+      projectId: "bloodbridge-ca8b4",
+      storageBucket: "bloodbridge-ca8b4.firebasestorage.app",
+      messagingSenderId: "477571925690",
+      appId: "1:477571925690:web:d12236443b24af63c12483"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const campTable = document.getElementById("campTable");
+
+    async function loadCamps() {
+      try {
+        const snapshot = await db.collection("bloodCamps")
+          .orderBy("timestamp", "desc")
+          .get();
+
+        campTable.innerHTML = "";
+
+        let hasUnverified = false;
+
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          if (!data.verified) {
+            hasUnverified = true;
+            const row = document.createElement("tr");
+            row.innerHTML = `
+              <td class="px-4 py-3 border-b">${data.name || "Unnamed"}</td>
+              <td class="px-4 py-3 border-b">${data.location || "Unknown"}</td>
+              <td class="px-4 py-3 border-b">${data.date || "Not provided"}</td>
+              <td class="px-4 py-3 border-b">${data.description || "No description"}</td>
+              <td class="px-4 py-3 border-b">
+                <button onclick="verifyCamp('${doc.id}', this)"
+                  class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded text-sm">
+                  ✅ Verify
+                </button>
+              </td>
+            `;
+            campTable.appendChild(row);
+          }
+        });
+
+        if (!hasUnverified) {
+          campTable.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-green-600 font-semibold">All blood camps are verified ✅</td></tr>';
+        }
+      } catch (err) {
+        console.error("Error loading camps:", err.message, err.stack);
+        campTable.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-red-600">${err.message}</td></tr>`;
+      }
+    }
+
+    async function verifyCamp(id, btn) {
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        await db.collection("bloodCamps").doc(id).update({ verified: true });
+        btn.closest("tr").remove();
+
+        if (campTable.children.length === 0) {
+          campTable.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-green-600 font-semibold">All blood camps are verified ✅</td></tr>';
+        }
+
+        alert("✅ Blood camp verified successfully!");
+      } catch (err) {
+        console.error("Verification error:", err);
+        alert("❌ Failed to verify. Please try again.");
+        btn.disabled = false;
+        btn.textContent = "✅ Verify";
+      }
+    }
+
+    loadCamps();
+  </script>
+</body>
+</html>

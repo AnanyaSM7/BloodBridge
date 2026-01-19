@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Verify Donations</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+  <script>
+   const firebaseConfig = {
+      apiKey: "AIzaSyDAbZqpnvj0HrhjTwP9kSV_Pn3adqOFuzI",
+      authDomain: "bloodbridge-ca8b4.firebaseapp.com",
+      projectId: "bloodbridge-ca8b4",
+      storageBucket: "bloodbridge-ca8b4.firebasestorage.app",
+      messagingSenderId: "477571925690",
+      appId: "1:477571925690:web:d12236443b24af63c12483",
+    };
+
+    firebase.initializeApp(firebaseConfig);
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<!-- Navbar -->
+  <nav
+    class="fixed w-full top-0 left-0 z-50 backdrop-blur-md bg-white/30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-3xl font-extrabold text-red-600 tracking-tight">BloodBridge</h1>
+      <button id="menu-btn" class="md:hidden text-red-600 focus:outline-none" aria-label="Toggle menu">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div id="menu" class="hidden md:flex md:items-center space-x-6 text-lg font-medium">
+        <a href="index.html" class="hover:text-red-500 transition">Home</a>
+        <a href="finddonor.html" class="hover:text-red-500 transition">Find Donor</a>
+        <a href="donorForm.html" class="hover:text-red-500 transition">Become Donor</a>
+        <a href="maps.html" class="hover:text-red-500 transition">Request Blood</a>
+        <a href="adminHome.html"class="hover:text-red-500 transition">Dashboard</a>
+        <a href="LoginPage.html" class="hover:text-red-500 transition">
+          <button
+            class="ml-4 bg-red-500 text-white px-5 py-2 rounded-lg hover:bg-red-600 shadow-md transition-all">
+            Login
+          </button>
+        </a>
+      </div>
+    </div>
+    <div id="mobile-menu" class="md:hidden hidden px-6 pb-4 space-y-3 bg-white/90 backdrop-blur-md shadow-md">
+      <a href="index.html" class="block text-red-700 font-medium">Home</a>
+      <a href="finddonor.html" class="block text-red-700 font-medium">Find Donor</a>
+      <a href="donorForm.html" class="block text-red-700 font-medium">Become Donor</a>
+      <a href="maps.html" class="block text-red-700 font-medium">Request Blood</a>
+       <a href="adminHome.html" class="block text-red-700 font-medium">Dashboard</a>
+      <a href="LoginPage.html"
+        class="block text-white font-medium bg-red-500 px-4 py-2 rounded-lg text-center">Login</a>
+    </div>
+  </nav>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+  <div class="max-w-5xl mx-auto py-10 px-6">
+    <h1 class="text-3xl font-bold mb-6 text-red-600">🛡️ Verify Donations</h1>
+    <div class="overflow-x-auto bg-white rounded shadow p-4">
+      <table class="min-w-full text-left border-collapse">
+        <thead>
+          <tr>
+
+            <th class="px-4 py-2 border-b">Hospital</th>
+            <th class="px-4 py-2 border-b">Date</th>
+            <th class="px-4 py-2 border-b">Type</th>
+            <th class="px-4 py-2 border-b">Phone</th>
+            <th class="px-4 py-2 border-b">Action</th>
+          </tr>
+        </thead>
+        <tbody id="donationTable" class="text-gray-700">
+          <tr>
+            <td colspan="6" class="text-center py-4 text-gray-500">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<script>
+  console.log("Script loaded and Firebase initialized");
+  window.auth = firebase.auth();
+  window.db = firebase.firestore();
+
+  auth.onAuthStateChanged(async user => {
+    if (!user) {
+      alert("You must be logged in to view this page.");
+      return;
+    }
+
+    console.log("Logged in as:", user.email);
+
+    const table = document.getElementById("donationTable");
+
+    try {
+      const snapshot = await db.collection("donationRequests").get();
+      console.log("Donation requests fetched:", snapshot.size);
+
+      if (snapshot.empty) {
+        table.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-gray-500">No donation requests found.</td></tr>';
+        return;
+      }
+
+      table.innerHTML = "";
+
+      for (const doc of snapshot.docs) {
+        const data = doc.data();
+        console.log("Donation doc:", doc.id, data);
+        const rawDate = data.date?.toDate?.() ? data.date.toDate() : null;
+        const date = rawDate ? new Date(rawDate).toLocaleDateString() : "N/A";
+        const isoDate = rawDate ? rawDate.toISOString() : "";
+
+        let donorEmail = "Unknown";
+        let donorPhone = "Unknown";
+        try {
+          if (data.uid) {
+            const donorDoc = await db.collection("donors").doc(data.uid).get();
+            if (donorDoc.exists) {
+              const donorData = donorDoc.data();
+              donorEmail = donorData.email || "Unknown";
+              donorPhone = donorData.phone || "Unknown";
+            }
+          }
+        } catch (e) {
+          console.warn("Could not fetch donor info for uid:", data.uid, e);
+        }
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+         
+          <td class="px-4 py-2 border-b">${data.hospital || "Unknown"}</td>
+          <td class="px-4 py-2 border-b">${date}</td>
+          <td class="px-4 py-2 border-b">${data.type || "Unknown"}</td>
+          <td class="px-4 py-2 border-b">${donorPhone}</td>
+          <td class="px-4 py-2 border-b">
+            ${data.verified ? 
+              '<span class="text-green-600 font-semibold">Verified</span>' :
+              (data.uid && rawDate
+                ? `<button class="bg-green-500 text-white px-2 py-1 rounded" onclick="verifyDonation('${doc.id}', '${data.uid}', '${data.hospital}', '${isoDate}', '${data.type}')">✅ Verify</button>`
+                : '<span class="text-yellow-600">Incomplete data</span>'
+              )
+            }
+          </td>
+        `;
+        table.appendChild(row);
+      }
+    } catch (err) {
+      console.error("Error fetching donation requests:", err);
+      table.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-red-500">Error loading data</td></tr>';
+    }
+  });
+
+  async function verifyDonation(docId, uid, hospital, dateStr, type) {
+    const date = new Date(dateStr);
+
+    try {
+      await db.collection("donors").doc(uid).collection("donations").add({
+        location: hospital,
+        type: type,
+        date: date,
+        certificateUrl: ""
+      });
+
+      await db.collection("donationRequests").doc(docId).update({ verified: true });
+
+      alert("✅ Donation verified and recorded.");
+      window.location.reload();
+    } catch (e) {
+      console.error("Verification failed:", e);
+      alert("❌ Error verifying donation.");
+    }
+  }
+</script>
+
+</body>
+
+</html>

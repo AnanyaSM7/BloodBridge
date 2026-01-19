@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BloodBridge | Events Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+</head>
+
+<body class="bg-gradient-to-b from-pink-50 to-red-100 text-gray-800 min-h-screen pt-24">
+
+
+     <!-- Navbar -->
+  <nav
+    class="fixed w-full top-0 left-0 z-50 backdrop-blur-md bg-white/30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-3xl font-extrabold text-red-600 tracking-tight">BloodBridge</h1>
+      <button id="menu-btn" class="md:hidden text-red-600 focus:outline-none" aria-label="Toggle menu">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div id="menu" class="hidden md:flex md:items-center space-x-6 text-lg font-medium">
+        <a href="index.html" class="hover:text-red-500 transition">Home</a>
+        <a href="finddonor.html" class="hover:text-red-500 transition">Find Donor</a>
+        <a href="donorForm.html" class="hover:text-red-500 transition">Become Donor</a>
+        <a href="maps.html" class="hover:text-red-500 transition">Request Blood</a>
+        <a href="events.html" class="hover:text-red-500 transition">Events</a>
+        <a href="LoginPage.html" class="hover:text-red-500 transition">
+          <button
+            class="ml-4 bg-red-500 text-white px-5 py-2 rounded-lg hover:bg-red-600 shadow-md transition-all">
+            Login
+          </button>
+        </a>
+      </div>
+    </div>
+    <div id="mobile-menu" class="md:hidden hidden px-6 pb-4 space-y-3 bg-white/90 backdrop-blur-md shadow-md">
+      <a href="index.html" class="block text-red-700 font-medium">Home</a>
+      <a href="finddonor.html" class="block text-red-700 font-medium">Find Donor</a>
+      <a href="donorForm.html" class="block text-red-700 font-medium">Become Donor</a>
+      <a href="maps.html" class="block text-red-700 font-medium">Request Blood</a>
+      <a href="events.html" class="block text-red-700 font-medium">Events</a>
+      <a href="LoginPage.html"
+        class="block text-white font-medium bg-red-500 px-4 py-2 rounded-lg text-center">Login</a>
+    </div>
+  </nav>
+</head>
+
+
+<button id="menu-btn" class="md:hidden text-red-600 focus:outline-none" aria-label="Toggle menu">
+  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+  </svg>
+</button>
+
+<div id="mobile-menu" class="md:hidden hidden px-6 pb-4 space-y-3 bg-white/90 backdrop-blur-md shadow-md">
+  <a href="index.html" class="block text-red-700 font-medium">Home</a>
+  <a href="finddonor.html" class="block text-red-700 font-medium">Find Donor</a>
+  <a href="donorForm.html" class="block text-red-700 font-medium">Become Donor</a>
+  <a href="maps.html" class="block text-red-700 font-medium">Request Blood</a>
+  <a href="events.html" class="block text-red-700 font-medium">Events</a>
+  <a href="LoginPage.html" class="block text-white font-medium bg-red-500 px-4 py-2 rounded-lg text-center">Login</a>
+</div>
+    <!-- Header -->
+    <header class="bg-red-600 text-white text-center py-6">
+        <h1 class="text-3xl font-bold">Blood Donation Camps - BloodBridge</h1>
+        <p class="text-sm mt-1">Verified blood donation events across Mysore</p>
+    </header>
+
+    <!-- Optional: You can keep or hide this form for admins -->
+    <!-- <section class="max-w-4xl mx-auto mt-8 px-6 py-6 bg-white rounded-xl shadow-lg">
+    <h2 class="text-xl font-bold text-red-600 mb-4">➕ Add New Camp</h2>
+    <p class="text-gray-600 text-sm">Verified camps will be shown below.</p>
+  </section> -->
+
+    <!-- Display Events -->
+    <main class="max-w-4xl mx-auto mt-10 px-6 space-y-6" id="eventList">
+        <!-- Events will appear here -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-red-600 text-white text-center py-4 mt-12">
+        <p class="text-md">&copy; 2025 <strong>BloodBridge</strong>. Powered by purpose ❤️</p>
+    </footer>
+
+    <!-- Firestore Script to Fetch Verified Camps -->
+    <script>
+       console.log("JS loaded");
+       const firebaseConfig = {
+            apiKey: "AIzaSyDAbZqpnvj0HrhjTwP9kSV_Pn3adqOFuzI",
+            authDomain: "bloodbridge-ca8b4.firebaseapp.com",
+            projectId: "bloodbridge-ca8b4",
+            storageBucket: "bloodbridge-ca8b4.firebasestorage.app",
+            messagingSenderId: "477571925690",
+            appId: "1:477571925690:web:d12236443b24af63c12483",
+        };
+
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        const eventList = document.getElementById("eventList");
+
+        db.collection("bloodCamps")
+            .where("verified", "==", true)
+            .get()
+            .then((querySnapshot) => {
+                if (querySnapshot.empty) {
+                    eventList.innerHTML = `<p class="text-center text-gray-600">No verified events found.</p>`;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    console.log("Loaded event:", data);
+
+                    const eventCard = document.createElement("div");
+                    eventCard.className = "bg-white border-l-8 border-red-500 shadow-md rounded-xl p-6";
+
+                    eventCard.innerHTML = `
+            <h3 class="text-2xl font-bold text-red-600 mb-1">🏥 ${data.name}</h3>
+            <p class="text-gray-700 mb-1">📍 Location: ${data.location}</p>
+            <p class="text-gray-700 mb-1">📅 Date: <strong>${new Date(data.date).toDateString()}</strong></p>
+            <p class="text-gray-700 mb-1">⏰ Time: ${data.time || "Not specified"}</p>
+            <p class="text-gray-700">🩸 Organized by: ${data.organizer || "Unknown"}</p>
+          `;
+
+                    eventList.appendChild(eventCard);
+                });
+            })
+            .catch((error) => {
+                console.error("Error fetching events:", error);
+                eventList.innerHTML = `<p class="text-center text-red-500">Failed to load events.</p>`;
+            });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | BloodBridge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <style>
+        .hamburger {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: block;
+                cursor: pointer;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-red-50 via-white to-red-100 min-h-screen text-gray-800">
+    <!-- Navbar -->
+    <nav class="bg-white shadow sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div>
+                    <a href="index.html" class="flex items-center py-4 px-2">
+                        <span class="font-bold text-red-600 text-2xl">BloodBridge</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 nav-links">
+                    <a href="index.html" class="text-gray-600 hover:text-red-600 transition">Home</a>
+                    <a href="finddonor.html" class="text-gray-600 hover:text-red-600 transition">Find Donor</a>
+                    <a href="donorForm.html" class="text-gray-600 hover:text-red-600 transition">Become Donor</a>
+                    <a href="maps.html" class="text-gray-600 hover:text-red-600 transition">Request Blood</a>
+                    <a href="dashboard.html" class="text-red-600 font-semibold">Dashboard</a>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button class="hamburger text-red-600 text-3xl" onclick="toggleMenu()">&#9776;</button>
+                </div>
+            </div>
+        </div>
+        <div class="md:hidden px-4 pb-4 hidden" id="mobileMenu">
+            <a href="index.html" class="block py-2 text-gray-600 hover:text-red-600">Home</a>
+            <a href="doner.html" class="block py-2 text-gray-600 hover:text-red-600">Find Donor</a>
+            <a href="donorForm.html" class="block py-2 text-gray-600 hover:text-red-600">Become Donor</a>
+            <a href="maps.html" class="block py-2 text-gray-600 hover:text-red-600">Request Blood</a>
+            <a href="dashboard.html" class="block py-2 text-red-600 font-semibold">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto p-6">
+        <h1 class="text-4xl font-bold text-red-600 mb-6">🩸 Donor Dashboard</h1>
+
+        <!-- Profile -->
+        <div class="bg-white rounded-xl shadow p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-2">👤 Your Profile</h2>
+            <p><strong>Name:</strong> <span id="donorName">Loading...</span></p>
+            <p><strong>Email:</strong> <span id="email">Loading...</span></p>
+            <p><strong>Blood Group:</strong> <span id="bloodGroup">Loading...</span></p>
+            <p><strong>Location:</strong> <span id="location">Loading...</span></p>
+            <p><strong>Donation Status:</strong> <span id="status" class="text-yellow-600 font-medium">Loading...</span>
+            </p>
+        </div>
+
+
+
+        <!-- Eligibility -->
+        <div class="bg-white rounded-xl shadow p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-2">⏳ Next Eligibility</h2>
+            <p id="eligibilityInfo" class="text-gray-700 mb-2">Calculating...</p>
+            <p id="donationCount" class="text-sm text-gray-600">Total Donations: Loading...</p>
+        </div>
+
+        <!-- Donation History -->
+        <div class="bg-white rounded-xl shadow p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-2">📜 Donation History</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left border-collapse">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-2 border-b">Date</th>
+                            <th class="px-4 py-2 border-b">Location</th>
+                            <th class="px-4 py-2 border-b">Type</th>
+                        </tr>
+                    </thead>
+                    <tbody id="donationTable" class="text-gray-700">
+                        <tr><td colspan="3" class="px-4 py-2 text-center text-gray-500">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Certificates -->
+        <div class="bg-white rounded-xl shadow p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-2">🎓 Certificates</h2>
+            <button onclick="downloadCertificates()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+               <a href="certificate.html" class="flex items-center py-4 px-2"></a>
+                Download All Certificates
+            </button>
+        </div>
+
+
+        <!-- ✅ Rewards Section -->
+        <div class="bg-white rounded-xl shadow p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-4">🎁 Rewards for You</h2>
+            <p class="text-gray-600 mb-4">As a thank you for saving lives, enjoy these exclusive donor rewards:</p>
+            <div class="grid md:grid-cols-2 gap-4">
+                <!-- Coupon 1 -->
+                <div class="border border-dashed border-red-300 p-4 rounded-xl bg-red-50 hover:shadow-lg transition">
+                    <h3 class="text-lg font-semibold text-red-600">☕ 20% Off at BrewBuddy Café</h3>
+                    <p class="text-gray-700">Show your donor ID to enjoy a cozy coffee break in VV Mohalla.</p>
+                    <p class="mt-2 text-sm text-gray-500">Valid till: 31st August 2025</p>
+                </div>
+
+                <!-- Coupon 2 -->
+                <div class="border border-dashed border-red-300 p-4 rounded-xl bg-red-50 hover:shadow-lg transition">
+                    <h3 class="text-lg font-semibold text-red-600">🍕 Buy 1 Get 1 Pizza @ UrbanCrust</h3>
+                    <p class="text-gray-700">Treat yourself & a friend at Lakshmipuram’s top pizza spot!</p>
+                    <p class="mt-2 text-sm text-gray-500">Valid till: 15th September 2025</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="bg-white rounded-xl shadow p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-2">⚙️ Account Settings</h2>
+            <form id="settingsForm" class="space-y-4">
+                <div>
+                    <label class="block font-medium">Name</label>
+                    <input type="text" id="editName" class="w-full p-2 border rounded" />
+                </div>
+                <div>
+                    <label class="block font-medium">Location</label>
+                    <input type="text" id="editLocation" class="w-full p-2 border rounded" />
+                </div>
+                <div>
+                    <label class="block font-medium">Blood Group</label>
+                    <input type="text" id="editBloodGroup" class="w-full p-2 border rounded" />
+                </div>
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+                    Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 📝 Submit Donation for Verification -->
+    <div class="bg-white rounded-xl shadow p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-2">📝 Submit Recent Donation</h2>
+      <form id="donationRequestForm" class="space-y-4">
+        <div>
+          <label class="block font-medium mb-1">Hospital</label>
+          <select id="donationHospital" class="w-full p-2 border rounded">
+            <option value="">Select Hospital</option>
+            <option value="Apollo Hospital">Apollo Hospital</option>
+            <option value="Red Cross Center">Red Cross Center</option>
+            <option value="JSS Hospital">JSS Hospital</option>
+            <option value="Others">Others</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Date of Donation</label>
+          <input type="date" id="donationDate" class="w-full p-2 border rounded" />
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Donation Type</label>
+          <select id="donationType" class="w-full p-2 border rounded">
+            <option value="Whole Blood">Whole Blood</option>
+            <option value="Platelets">Platelets</option>
+            <option value="Plasma">Plasma</option>
+          </select>
+        </div>
+        <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded">
+          ➕ Submit for Verification
+        </button>
+      </form>
+    </div>
+
+    <div class="text-center mt-10">
+      <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-full shadow-lg transition">
+        🚪 Logout
+      </button>
+    </div>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDAbZqpnvj0HrhjTwP9kSV_Pn3adqOFuzI",
+            authDomain: "bloodbridge-ca8b4.firebaseapp.com",
+            projectId: "bloodbridge-ca8b4",
+            storageBucket: "bloodbridge-ca8b4.appspot.com",
+            messagingSenderId: "477571925690",
+            appId: "1:477571925690:web:d12236443b24af63c12483",
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        auth.onAuthStateChanged(async user => {
+            if (!user) {
+                alert("Please login first.");
+                window.location.href = "LoginPage.html";
+                return;
+            }
+
+            const doc = await db.collection("donors").doc(user.uid).get();
+            const donor = doc.data();
+            document.getElementById("donorName").textContent = donor.name;
+            document.getElementById("email").textContent = user.email;
+            document.getElementById("bloodGroup").textContent = donor.bloodGroup;
+            document.getElementById("location").textContent = donor.location;
+            document.getElementById("status").textContent = donor.verified ? "✅ Verified Donor" : "Pending verification...";
+
+            document.getElementById("editName").value = donor.name;
+            document.getElementById("editLocation").value = donor.location;
+            document.getElementById("editBloodGroup").value = donor.bloodGroup;
+
+            const donationRef = db.collection("donors").doc(user.uid).collection("donations").orderBy("date", "desc");
+            const snapshot = await donationRef.get();
+            const tableBody = document.getElementById("donationTable");
+
+            // Notification for new verified donations (optional enhancement)
+            try {
+                const lastSeenCount = Number(localStorage.getItem("lastVerifiedDonationCount") || 0);
+                if (snapshot.size > lastSeenCount && lastSeenCount !== 0) {
+                    alert("🎉 New verified donation(s) added to your history!");
+                }
+                localStorage.setItem("lastVerifiedDonationCount", snapshot.size);
+            } catch (e) { /* ignore localStorage errors */ }
+
+            if (snapshot.empty) {
+                tableBody.innerHTML = `<tr><td colspan="3" class="px-4 py-2 text-center text-gray-500">No donation history yet.</td></tr>`;
+                document.getElementById("eligibilityInfo").textContent = "No donation records found.";
+                document.getElementById("donationCount").textContent = "Total Donations: 0";
+            } else {
+                tableBody.innerHTML = ""; // Clear loading row
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const row = `<tr>
+                        <td class="px-4 py-2">${data.date && data.date.toDate ? new Date(data.date.toDate()).toLocaleDateString() : ""}</td>
+                        <td class="px-4 py-2">${data.location}</td>
+                        <td class="px-4 py-2">${data.type}</td>
+                    </tr>`;
+                    tableBody.insertAdjacentHTML('beforeend', row);
+                });
+
+                // Only calculate eligibility if snapshot.size > 0 and first doc's date field exists
+                const firstDoc = snapshot.docs[0];
+                if (firstDoc && firstDoc.data().date && firstDoc.data().date.toDate) {
+                    const lastDonationDate = firstDoc.data().date.toDate();
+                    const nextEligibleDate = new Date(lastDonationDate);
+                    nextEligibleDate.setDate(nextEligibleDate.getDate() + 90);
+                    const today = new Date();
+                    const diffDays = Math.ceil((nextEligibleDate - today) / (1000 * 60 * 60 * 24));
+                    const eligibilityText = diffDays > 0
+                        ? `You can donate again in ${diffDays} day(s) (${nextEligibleDate.toLocaleDateString()})`
+                        : `✅ You are eligible to donate now!`;
+                    document.getElementById("eligibilityInfo").textContent = eligibilityText;
+                } else {
+                    document.getElementById("eligibilityInfo").textContent = "Could not determine eligibility.";
+                }
+                document.getElementById("donationCount").textContent = `Total Donations: ${snapshot.size}`;
+            }
+
+            // Show pending donations (unverified requests)
+            try {
+                const pendingSnapshot = await db.collection("donationRequests")
+                    .where("uid", "==", user.uid)
+                    .where("verified", "==", false)
+                    .get();
+                pendingSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    const row = `<tr class="bg-yellow-50">
+                        <td class="px-4 py-2">${data.date ? new Date(data.date instanceof Date ? data.date : (data.date.toDate ? data.date.toDate() : data.date)).toLocaleDateString() : ""}</td>
+                        <td class="px-4 py-2">${data.hospital}</td>
+                        <td class="px-4 py-2">${data.type} (Pending Approval)</td>
+                    </tr>`;
+                    tableBody.insertAdjacentHTML('beforeend', row);
+                });
+            } catch (e) {
+                // ignore errors for pending requests
+            }
+        });
+
+        function downloadCertificates() {
+            auth.onAuthStateChanged(async user => {
+                if (!user) return;
+                const snapshot = await db.collection("donors").doc(user.uid).collection("donations").get();
+                snapshot.forEach(doc => {
+                    const certUrl = doc.data().certificateUrl;
+                    if (certUrl) window.open(certUrl, "_blank");
+                });
+            });
+        }
+
+        document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const user = auth.currentUser;
+            if (!user) return;
+
+            const updatedInfo = {
+                name: document.getElementById("editName").value,
+                location: document.getElementById("editLocation").value,
+                bloodGroup: document.getElementById("editBloodGroup").value,
+            };
+
+            await db.collection("donors").doc(user.uid).update(updatedInfo);
+            alert("Profile updated successfully!");
+        });
+
+        function logout() {
+            auth.signOut().then(() => {
+                window.location.href = "index.html";
+            }).catch((error) => {
+                console.error("Logout error:", error);
+                alert("Error during logout");
+            });
+        }
+
+        document.getElementById("donationRequestForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const user = auth.currentUser;
+          if (!user) return alert("Please login");
+
+          const hospital = document.getElementById("donationHospital").value;
+          const date = document.getElementById("donationDate").value;
+          const type = document.getElementById("donationType").value;
+
+          if (!hospital || !date || !type) return alert("Please fill all fields.");
+
+          await db.collection("donationRequests").add({
+            uid: user.uid,
+            hospital,
+            date: new Date(date),
+            type,
+            verified: false
+          });
+
+          alert("✅ Donation submitted for verification. You'll see it in history once approved.");
+          document.getElementById("donationRequestForm").reset();
+        });
+    </script>
+</body>
+
+</html>

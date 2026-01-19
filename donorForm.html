@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Become a Donor | BloodBridge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Poppins:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .heading-font {
+            font-family: 'Merriweather', serif;
+        }
+
+        .fancy-hover {
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .fancy-hover::after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 100%;
+            left: 0;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+
+        .fancy-hover:hover::after {
+            top: 0;
+        }
+
+        .blob-bg {
+            position: absolute;
+            top: -80px;
+            left: -100px;
+            z-index: 0;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+        }
+    </style>
+
+    <!-- SVG Blob -->
+    <svg class="blob-bg w-[500px] h-[500px]" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#ef4444"
+            d="M50.2,-65.2C65.4,-53.2,77.1,-37.4,78.9,-20.7C80.7,-4,72.6,13.6,63.2,28.2C53.8,42.8,43,54.4,29.6,63.6C16.2,72.8,0.1,79.6,-14.4,76.5C-28.9,73.3,-42,60.1,-53.4,46.2C-64.8,32.3,-74.6,17.7,-75.3,2.4C-76.1,-12.9,-67.8,-28.9,-57.1,-42.4C-46.3,-55.8,-33.1,-66.7,-17.2,-72.6C-1.2,-78.5,17.4,-79.4,33.3,-72.6C49.1,-65.7,62,-51.2,50.2,-65.2Z"
+            transform="translate(100 100)" />
+    </svg>
+
+
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+</head>
+
+<body class="bg-red-50 text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav
+        class="fixed w-full top-0 left-0 z-50 backdrop-blur-md bg-white/30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-3xl font-extrabold text-red-600 tracking-tight">BloodBridge</h1>
+            <button id="menu-btn" class="md:hidden text-red-600 focus:outline-none">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+            <div id="menu" class="hidden md:flex md:items-center space-x-6 text-lg font-medium">
+                <a href="index.html" class="hover:text-red-500 transition">Home</a>
+                <a href="finddonor.html" class="hover:text-red-500 transition">Find Donor</a>
+                <a href="donorForm.html" class="hover:text-red-500 transition">Become Donor</a>
+                <a href="maps.html" class="hover:text-red-500 transition">Request Blood</a>
+                <a href="events.html" class="hover:text-red-500 transition">Events</a>
+                <a href="LoginPage.html" class="hover:text-red-500 transition">
+                    <button
+                        class="ml-4 bg-red-500 text-white px-5 py-2 rounded-lg hover:bg-red-600 shadow-md transition-all">
+                        Login
+                    </button>
+                </a>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden px-6 pb-4 space-y-3 bg-white/90 backdrop-blur-md shadow-md">
+            <a href="index.html" class="block text-red-700 font-medium">Home</a>
+            <a href="finddonor.html" class="block text-red-700 font-medium">Find Donor</a>
+            <a href="donorForm.html" class="block text-red-700 font-medium">Become Donor</a>
+            <a href="maps.html" class="block text-red-700 font-medium">Request Blood</a>
+            <a href="events.html" class="block text-red-700 font-medium">Events</a>
+            <a href="LoginPage.html"
+                class="block text-white font-medium bg-red-500 px-4 py-2 rounded-lg text-center">
+                Login
+            </a>
+        </div>
+    </nav>
+    <button id="menu-btn" class="md:hidden text-red-600 focus:outline-none" aria-label="Toggle menu">
+  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+  </svg>
+</button>
+
+<div id="mobile-menu" class="md:hidden hidden px-6 pb-4 space-y-3 bg-white/90 backdrop-blur-md shadow-md">
+  <a href="index.html" class="block text-red-700 font-medium">Home</a>
+  <a href="finddonor.html" class="block text-red-700 font-medium">Find Donor</a>
+  <a href="donorForm.html" class="block text-red-700 font-medium">Become Donor</a>
+  <a href="maps.html" class="block text-red-700 font-medium">Request Blood</a>
+  <a href="events.html" class="block text-red-700 font-medium">Events</a>
+  <a href="LoginPage.html" class="block text-white font-medium bg-red-500 px-4 py-2 rounded-lg text-center">Login</a>
+</div>
+
+
+
+    <!-- ✅ Form Section -->
+    <main class="max-w-2xl mx-auto mt-28 bg-white p-6 rounded-xl shadow-lg flex-grow">
+        <h2 class="text-2xl font-bold text-red-600 mb-4 text-center">Become a Donor</h2>
+        <form id="donorForm" class="space-y-4">
+            <input type="text" id="name" placeholder="Full Name" class="w-full border rounded-lg px-4 py-2" required />
+            <input type="tel" id="phone" placeholder="Phone Number" class="w-full border rounded-lg px-4 py-2" required />
+            <select id="bloodGroup" class="w-full border rounded-lg px-4 py-2" required>
+                <option value="">Select Blood Group</option>
+                <option>O+</option>
+                <option>A+</option>
+                <option>B+</option>
+                <option>AB+</option>
+                <option>O-</option>
+                <option>A-</option>
+                <option>B-</option>
+                <option>AB-</option>
+            </select>
+            <select id="location" class="w-full border rounded-lg px-4 py-2" required>
+                <option value="">Select Location (Mysore Areas)</option>
+                <option>Kuvempunagar</option>
+                <option>VV Mohalla</option>
+                <option>Saraswathipuram</option>
+                <option>Vijayanagar</option>
+                <option>Lakshmipuram</option>
+            </select>
+            <label class="block">
+                <input type="checkbox" id="available" class="mr-2" />
+                I am currently available to donate
+            </label>
+            <button type="submit" class="w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700">
+                Submit as Donor
+            </button>
+        </form>
+        <p id="success" class="text-green-600 font-semibold mt-4 hidden">✅ Donor info submitted successfully!</p>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-red-600 text-white text-center py-6 mt-8">
+        <p class="text-lg">&copy; 2025 <strong>BloodBridge</strong>. Made with ❤ to save lives.</p>
+    </footer>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyDAbZqpnvj0HrhjTwP9kSV_Pn3adqOFuzI",
+            authDomain: "bloodbridge-ca8b4.firebaseapp.com",
+            projectId: "bloodbridge-ca8b4",
+            storageBucket: "bloodbridge-ca8b4.firebasestorage.app",
+            messagingSenderId: "477571925690",
+            appId: "1:477571925690:web:d12236443b24af63c12483",
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Hamburger Menu
+        document.getElementById("hamburger")?.addEventListener("click", () => {
+            document.getElementById("mobileMenu")?.classList.toggle("hidden");
+        });
+
+        // Donor Form Submission
+        document.getElementById("donorForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const user = auth.currentUser;
+            if (!user) return alert("You must be logged in to submit donor info!");
+
+            const data = {
+                uid: user.uid,
+                name: document.getElementById("name").value.trim(),
+                phone: document.getElementById("phone").value.trim(),
+                bloodGroup: document.getElementById("bloodGroup").value,
+                location: document.getElementById("location").value,
+                available: document.getElementById("available").checked,
+                verified: true,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                await db.collection("donors").doc(user.uid).set(data);
+                document.getElementById("success").classList.remove("hidden");
+                document.getElementById("donorForm").reset();
+
+                // Redirect after success
+                setTimeout(() => {
+                    window.location.href = "thankyou.html";
+                }, 1500);
+            } catch (err) {
+                alert("❌ Error saving donor info: " + err.message);
+            }
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  menuBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('hidden');
+  });
+});
+
+    </script>
+</body>
+
+</html>
